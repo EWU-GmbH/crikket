@@ -84,6 +84,12 @@ export const env = createEnv({
     KAN_WEBHOOK_SECRET: z.string().min(1).optional(),
     // Per-org routing: {"<organizationId>":{"bugs":"<listPublicId>","featureRequests":"<listPublicId>","bugsDone":"<listPublicId>","featureRequestsDone":"<listPublicId>"}}
     KAN_ORG_LISTS_JSON: z.string().min(2).optional(),
+    // Outbound "new ticket" webhook (bug report / feature request created).
+    // Unset URL = disabled. Secret is sent as `Authorization: Bearer`.
+    CRIKKET_NOTIFY_WEBHOOK_URL: z.url().optional(),
+    CRIKKET_NOTIFY_WEBHOOK_SECRET: z.string().min(1).optional(),
+    // Optional comma-separated organization IDs; unset = all organizations.
+    CRIKKET_NOTIFY_WEBHOOK_ORG_IDS: z.string().min(1).optional(),
     NODE_ENV: z
       .enum(["development", "production", "staging"])
       .default("development"),
