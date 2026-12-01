@@ -44,6 +44,8 @@ import {
 import { notifyJiraAboutNewBugInBackground } from "./notifications/notify-jira-bug"
 import { notifyOwnersAboutNewSubmissionInBackground } from "./notifications/notify-new-report"
 import { notifyReporterAboutReceiptInBackground } from "./notifications/notify-receipt"
+import { notifyNewTicketWebhookInBackground } from "./notifications/notify-webhook"
+import { getBugReportShareUrl } from "./notifications/share-url"
 import { getStorageProvider } from "./storage"
 import {
   buildFallbackTitle,
@@ -509,6 +511,23 @@ export async function finalizeBugReportUpload(input: {
         extraCount: uploadSession.attachments.length,
       },
       excludeUserId: uploadSession.reporterId,
+    },
+    `new bug-report ${uploadSession.id}`
+  )
+
+  // Outbound new-ticket webhook (no-op unless CRIKKET_NOTIFY_WEBHOOK_URL is set).
+  notifyNewTicketWebhookInBackground(
+    {
+      kind: "bug-report",
+      id: uploadSession.id,
+      organizationId: uploadSession.organizationId,
+      title: uploadSession.title || `Crikket bug ${uploadSession.id}`,
+      description: uploadSession.description,
+      priority: uploadSession.priority,
+      pageUrl: uploadSession.url,
+      ticketUrl: getBugReportShareUrl(uploadSession.id) ?? null,
+      hasReporterEmail: Boolean(uploadSession.reporterEmail),
+      submittedAt: captureUploadedAt,
     },
     `new bug-report ${uploadSession.id}`
   )

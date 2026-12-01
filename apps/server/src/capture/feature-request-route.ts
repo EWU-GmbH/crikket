@@ -1,4 +1,5 @@
 import { notifyOwnersAboutNewSubmissionInBackground } from "@crikket/bug-reports/lib/notifications/notify-new-report"
+import { notifyNewTicketWebhookInBackground } from "@crikket/bug-reports/lib/notifications/notify-webhook"
 import { db } from "@crikket/db"
 import { featureRequest } from "@crikket/db/schema/feature-request"
 import {
@@ -111,6 +112,22 @@ export async function handleFeatureRequest(input: {
         pageUrl: body.pageUrl,
         pageTitle: body.pageTitle,
         ticketUrl: getKanCardUrl(card.publicId),
+      },
+      `new feature-request ${card.publicId}`
+    )
+
+    // Outbound new-ticket webhook (no-op unless CRIKKET_NOTIFY_WEBHOOK_URL is set).
+    notifyNewTicketWebhookInBackground(
+      {
+        kind: "feature-request",
+        id: featureRequestId,
+        organizationId: authorization.organizationId,
+        title: body.title,
+        description: body.description,
+        pageUrl: body.pageUrl,
+        ticketUrl: getKanCardUrl(card.publicId),
+        hasReporterEmail: Boolean(body.reporterEmail),
+        submittedAt: createdAt,
       },
       `new feature-request ${card.publicId}`
     )
