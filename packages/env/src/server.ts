@@ -85,6 +85,14 @@ export const env = createEnv({
     // Per-org routing: {"<organizationId>":{"bugs":"<listPublicId>","featureRequests":"<listPublicId>","bugsDone":"<listPublicId>","featureRequestsDone":"<listPublicId>"}}
     KAN_ORG_LISTS_JSON: z.string().min(2).optional(),
     // Outbound "new ticket" webhook (bug report / feature request created).
+    // Multi-target JSON array; takes precedence over single-target keys below.
+    // Example: [{"name":"cds","url_env":"CRIKKET_NOTIFY_WEBHOOK_URL_CDS","secret_env":"CRIKKET_NOTIFY_WEBHOOK_SECRET_CDS","org_ids":["<orgId>"]}]
+    CRIKKET_NOTIFY_WEBHOOK_TARGETS: z.string().optional(),
+    CRIKKET_NOTIFY_WEBHOOK_URL_CDS: z.url().optional(),
+    CRIKKET_NOTIFY_WEBHOOK_SECRET_CDS: z.string().min(1).optional(),
+    CRIKKET_NOTIFY_WEBHOOK_URL_BP: z.url().optional(),
+    CRIKKET_NOTIFY_WEBHOOK_SECRET_BP: z.string().min(1).optional(),
+    // Legacy single-target fallback when CRIKKET_NOTIFY_WEBHOOK_TARGETS is unset/empty.
     // Unset URL = disabled. Secret is sent as `Authorization: Bearer`.
     CRIKKET_NOTIFY_WEBHOOK_URL: z.url().optional(),
     CRIKKET_NOTIFY_WEBHOOK_SECRET: z.string().min(1).optional(),
